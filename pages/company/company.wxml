@@ -1,0 +1,242 @@
+<!--company.wxml-->
+<view class="container">
+  <!-- 公司简介部分 -->
+  <view class="company-intro card">
+    <view class="company-header">
+      <image class="company-logo" src="{{company.logo}}" mode="aspectFill"></image>
+      <view class="company-info">
+        <view class="company-name">{{company.name}}</view>
+        <view class="company-rating">
+          <text class="rating">★ {{company.rating}}</text>
+          <text class="review-count">({{company.reviewCount}}条评价)</text>
+        </view>
+        <view class="company-status {{company.status === 'active' ? 'status-active' : 'status-inactive'}}">
+          {{company.status === 'active' ? '营业中' : '暂停营业'}}
+        </view>
+      </view>
+    </view>
+
+    <view class="company-details">
+      <view class="detail-item">
+        <text class="label">📍 地址：</text>
+        <text class="value">{{company.address}}</text>
+      </view>
+      <view class="detail-item">
+        <text class="label">📞 电话：</text>
+        <text class="value">{{company.phone}}</text>
+      </view>
+      <view class="detail-item">
+        <text class="label">💰 预算范围：</text>
+        <text class="value price">¥{{company.minPrice}}-{{company.maxPrice}}万</text>
+      </view>
+      <view class="detail-item">
+        <text class="label">🏠 装修风格：</text>
+        <view class="styles">
+          <text class="style-tag" wx:for="{{company.styles}}" wx:key="*this">{{item}}</text>
+        </view>
+      </view>
+      <view class="detail-item">
+        <text class="label">📅 成立时间：</text>
+        <text class="value">{{company.establishYear}}年</text>
+      </view>
+      <view class="detail-item">
+        <text class="label">👥 团队规模：</text>
+        <text class="value">{{company.teamSize}}人</text>
+      </view>
+    </view>
+
+    <view class="company-description">
+      <view class="description-title">公司简介</view>
+      <view class="description-content">{{company.description}}</view>
+    </view>
+
+    <view class="company-actions">
+      <button class="btn-primary" bindtap="callCompany">立即咨询</button>
+      <button class="btn-secondary" bindtap="shareCompany">分享公司</button>
+    </view>
+  </view>
+
+  <!-- 评论列表部分 -->
+  <view class="comments-section card">
+    <view class="comments-header">
+      <view class="comments-title">用户评价 ({{comments.length}})</view>
+      <button class="btn-add-comment" bindtap="showCommentModal">写评价</button>
+    </view>
+
+    <!-- 评论统计 -->
+    <view class="comments-stats">
+      <view class="stat-item">
+        <text class="stat-number">{{averageRating}}</text>
+        <text class="stat-label">综合评分</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-number">{{comments.length}}</text>
+        <text class="stat-label">评价总数</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-number">{{positiveRate}}%</text>
+        <text class="stat-label">好评率</text>
+      </view>
+    </view>
+
+    <!-- 评论列表 -->
+    <view class="comments-list">
+      <view class="comment-item" wx:for="{{comments}}" wx:key="id">
+        <view class="comment-header">
+          <image class="user-avatar" src="{{item.userAvatar}}" mode="aspectFill"></image>
+          <view class="comment-info">
+            <view class="user-name">{{item.userName}}</view>
+            <view class="comment-rating">
+              <text class="rating">★ {{item.rating}}</text>
+              <text class="comment-time">{{item.createTime}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="comment-content">{{item.content}}</view>
+        <view class="comment-images" wx:if="{{item.images && item.images.length > 0}}">
+          <image class="comment-image" 
+                 wx:for="{{item.images}}" 
+                 wx:key="*this" 
+                 wx:for-item="image"
+                 src="{{image}}" 
+                 mode="aspectFill"
+                 bindtap="previewImage"
+                 data-urls="{{item.images}}"
+                 data-current="{{image}}"></image>
+        </view>
+        <view class="comment-footer">
+          <view class="comment-tags" wx:if="{{item.tags && item.tags.length > 0}}">
+            <text class="comment-tag" wx:for="{{item.tags}}" wx:key="*this" wx:for-item="tag">{{tag}}</text>
+          </view>
+          <view class="comment-actions">
+            <view class="action-btn" bindtap="likeComment" data-id="{{item.id}}">
+              <text class="action-icon">👍</text>
+              <text class="action-text">{{item.likes}}</text>
+            </view>
+            <view class="action-btn" bindtap="replyComment" data-id="{{item.id}}">
+              <text class="action-icon">💬</text>
+              <text class="action-text">回复</text>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 回复列表 -->
+        <view class="replies-list" wx:if="{{item.replies && item.replies.length > 0}}">
+          <view class="reply-item" wx:for="{{item.replies}}" wx:key="id" wx:for-item="reply">
+            <view class="reply-header">
+              <image class="reply-avatar" src="{{reply.userAvatar}}" mode="aspectFill"></image>
+              <view class="reply-info">
+                <view class="reply-user-name">{{reply.userName}}</view>
+                <view class="reply-time">{{reply.createTime}}</view>
+              </view>
+            </view>
+            <view class="reply-content">{{reply.content}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 加载更多评论 -->
+    <view class="load-more" wx:if="{{hasMoreComments}}">
+      <button class="btn-load-more" bindtap="loadMoreComments">加载更多评论</button>
+    </view>
+  </view>
+
+  <!-- 添加评论弹窗 -->
+  <view class="comment-modal" wx:if="{{showCommentModal}}">
+    <view class="modal-mask" bindtap="hideCommentModal"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">写评价</text>
+        <text class="modal-close" bindtap="hideCommentModal">×</text>
+      </view>
+      
+      <view class="comment-form">
+        <view class="form-item">
+          <text class="form-label">评分</text>
+          <view class="rating-input">
+            <text class="star {{index < commentForm.rating ? 'star-active' : ''}}" 
+                  wx:for="{{5}}" 
+                  wx:key="*this"
+                  bindtap="setRating"
+                  data-rating="{{index + 1}}">★</text>
+          </view>
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">评价内容</text>
+          <textarea class="form-textarea" 
+                    placeholder="请分享您的装修体验和感受..."
+                    value="{{commentForm.content}}"
+                    bindinput="onCommentInput"
+                    maxlength="500"></textarea>
+          <view class="char-count">{{commentForm.content.length}}/500</view>
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">标签</text>
+          <view class="tag-selector">
+            <text class="tag {{commentForm.tags.includes(tag) ? 'tag-selected' : ''}}" 
+                  wx:for="{{availableTags}}" 
+                  wx:key="*this"
+                  wx:for-item="tag"
+                  bindtap="toggleTag"
+                  data-tag="{{tag}}">{{tag}}</text>
+          </view>
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">上传图片</text>
+          <view class="image-uploader">
+            <view class="upload-btn" bindtap="chooseImage" wx:if="{{commentForm.images.length < 6}}">
+              <text class="upload-icon">+</text>
+              <text class="upload-text">添加图片</text>
+            </view>
+            <view class="image-preview" wx:for="{{commentForm.images}}" wx:key="*this">
+              <image class="preview-image" src="{{item}}" mode="aspectFill"></image>
+              <text class="remove-image" bindtap="removeImage" data-index="{{index}}">×</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      
+      <view class="modal-actions">
+        <button class="btn-cancel" bindtap="hideCommentModal">取消</button>
+        <button class="btn-submit" bindtap="submitComment">提交评价</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 回复评论弹窗 -->
+  <view class="reply-modal" wx:if="{{showReplyModal}}">
+    <view class="modal-mask" bindtap="hideReplyModal"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">回复评论</text>
+        <text class="modal-close" bindtap="hideReplyModal">×</text>
+      </view>
+      
+      <view class="reply-form">
+        <view class="reply-target">
+          <text class="reply-label">回复：</text>
+          <text class="reply-target-name">{{replyTarget.userName}}</text>
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">回复内容</text>
+          <textarea class="form-textarea" 
+                    placeholder="请输入您的回复内容..."
+                    value="{{replyForm.content}}"
+                    bindinput="onReplyInput"
+                    maxlength="200"></textarea>
+          <view class="char-count">{{replyForm.content.length}}/200</view>
+        </view>
+      </view>
+      
+      <view class="modal-actions">
+        <button class="btn-cancel" bindtap="hideReplyModal">取消</button>
+        <button class="btn-submit" bindtap="submitReply">提交回复</button>
+      </view>
+    </view>
+  </view>
+</view>

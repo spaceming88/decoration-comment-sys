@@ -1,0 +1,175 @@
+<!--comment.wxml-->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-title">我的评价</text>
+    <text class="page-subtitle">管理您对装修公司的评价</text>
+  </view>
+
+  <!-- 统计信息 -->
+  <view class="stats-section card">
+    <view class="stats-grid">
+      <view class="stat-item">
+        <text class="stat-number">{{totalComments}}</text>
+        <text class="stat-label">总评价数</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-number">{{averageRating}}</text>
+        <text class="stat-label">平均评分</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-number">{{likesReceived}}</text>
+        <text class="stat-label">获得点赞</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 筛选标签 -->
+  <view class="filter-section">
+    <view class="filter-tabs">
+      <view class="filter-tab {{activeFilter === 'all' ? 'active' : ''}}" 
+            bindtap="setFilter" 
+            data-filter="all">全部</view>
+      <view class="filter-tab {{activeFilter === 'recent' ? 'active' : ''}}" 
+            bindtap="setFilter" 
+            data-filter="recent">最近</view>
+      <view class="filter-tab {{activeFilter === 'liked' ? 'active' : ''}}" 
+            bindtap="setFilter" 
+            data-filter="liked">获赞最多</view>
+    </view>
+  </view>
+
+  <!-- 评论列表 -->
+  <view class="comments-list">
+    <view class="comment-item card" wx:for="{{filteredComments}}" wx:key="id">
+      <!-- 公司信息 -->
+      <view class="company-info" bindtap="goToCompany" data-id="{{item.companyId}}">
+        <image class="company-logo" src="{{item.companyLogo}}" mode="aspectFill"></image>
+        <view class="company-details">
+          <view class="company-name">{{item.companyName}}</view>
+          <view class="comment-time">{{item.createTime}}</view>
+        </view>
+        <view class="comment-rating">
+          <text class="rating">★ {{item.rating}}</text>
+        </view>
+      </view>
+
+      <!-- 评论内容 -->
+      <view class="comment-content">
+        <text class="content-text">{{item.content}}</text>
+      </view>
+
+      <!-- 评论图片 -->
+      <view class="comment-images" wx:if="{{item.images && item.images.length > 0}}">
+        <image class="comment-image" 
+               wx:for="{{item.images}}" 
+               wx:key="*this" 
+               wx:for-item="image"
+               src="{{image}}" 
+               mode="aspectFill"
+               bindtap="previewImage"
+               data-urls="{{item.images}}"
+               data-current="{{image}}"></image>
+      </view>
+
+      <!-- 评论标签 -->
+      <view class="comment-tags" wx:if="{{item.tags && item.tags.length > 0}}">
+        <text class="comment-tag" wx:for="{{item.tags}}" wx:key="*this" wx:for-item="tag">{{tag}}</text>
+      </view>
+
+      <!-- 评论统计和操作 -->
+      <view class="comment-footer">
+        <view class="comment-stats">
+          <view class="stat">
+            <text class="stat-icon">👍</text>
+            <text class="stat-text">{{item.likes}}</text>
+          </view>
+          <view class="stat">
+            <text class="stat-icon">💬</text>
+            <text class="stat-text">{{item.replies || 0}}</text>
+          </view>
+        </view>
+        <view class="comment-actions">
+          <button class="btn-edit" size="mini" bindtap="editComment" data-id="{{item.id}}">编辑</button>
+          <button class="btn-delete" size="mini" bindtap="deleteComment" data-id="{{item.id}}">删除</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{filteredComments.length === 0}}">
+    <image class="empty-icon" src="/images/empty-comments.png" mode="aspectFit"></image>
+    <text class="empty-text">您还没有发表过评价</text>
+    <text class="empty-subtitle">去装修公司页面写个评价吧</text>
+    <button class="btn-primary" bindtap="goToCompanyList">查看装修公司</button>
+  </view>
+
+  <!-- 编辑评论弹窗 -->
+  <view class="edit-modal" wx:if="{{showEditModal}}">
+    <view class="modal-mask" bindtap="hideEditModal"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">编辑评价</text>
+        <text class="modal-close" bindtap="hideEditModal">×</text>
+      </view>
+      
+      <view class="edit-form">
+        <view class="form-item">
+          <text class="form-label">评分</text>
+          <view class="rating-input">
+            <text class="star {{index < editForm.rating ? 'star-active' : ''}}" 
+                  wx:for="{{5}}" 
+                  wx:key="*this"
+                  bindtap="setEditRating"
+                  data-rating="{{index + 1}}">★</text>
+          </view>
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">评价内容</text>
+          <textarea class="form-textarea" 
+                    placeholder="请分享您的装修体验和感受..."
+                    value="{{editForm.content}}"
+                    bindinput="onEditInput"
+                    maxlength="500"></textarea>
+          <view class="char-count">{{editForm.content.length}}/500</view>
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">标签</text>
+          <view class="tag-selector">
+            <text class="tag {{editForm.tags.includes(tag) ? 'tag-selected' : ''}}" 
+                  wx:for="{{availableTags}}" 
+                  wx:key="*this"
+                  wx:for-item="tag"
+                  bindtap="toggleEditTag"
+                  data-tag="{{tag}}">{{tag}}</text>
+          </view>
+        </view>
+      </view>
+      
+      <view class="modal-actions">
+        <button class="btn-cancel" bindtap="hideEditModal">取消</button>
+        <button class="btn-submit" bindtap="updateComment">保存修改</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 删除确认弹窗 -->
+  <view class="delete-modal" wx:if="{{showDeleteModal}}">
+    <view class="modal-mask" bindtap="hideDeleteModal"></view>
+    <view class="modal-content delete-confirm">
+      <view class="modal-header">
+        <text class="modal-title">确认删除</text>
+      </view>
+      <view class="modal-body">
+        <text class="delete-text">确定要删除这条评价吗？删除后无法恢复。</text>
+      </view>
+      <view class="modal-actions">
+        <button class="btn-cancel" bindtap="hideDeleteModal">取消</button>
+        <button class="btn-delete-confirm" bindtap="confirmDelete">确认删除</button>
+      </view>
+    </view>
+  </view>
+</view>

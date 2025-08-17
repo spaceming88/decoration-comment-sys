@@ -1,0 +1,83 @@
+<!--index.wxml-->
+<view class="container">
+  <!-- 搜索框 -->
+  <view class="search-box">
+    <view class="search-container">
+      <text class="search-icon">🔍</text>
+      <input class="search-input" 
+             placeholder="搜索装修公司名称" 
+             bindinput="onSearchInput"
+             value="{{searchKeyword}}"
+             confirm-type="search" />
+    </view>
+  </view>
+
+  <!-- 筛选标签 -->
+  <view class="filter-tags">
+    <view class="tag {{selectedStyle === 'all' ? 'tag-active' : ''}}" 
+          bindtap="filterByStyle" 
+          data-style="all">全部</view>
+    <view class="tag {{selectedStyle === 'modern' ? 'tag-active' : ''}}" 
+          bindtap="filterByStyle" 
+          data-style="modern">现代简约</view>
+    <view class="tag {{selectedStyle === 'chinese' ? 'tag-active' : ''}}" 
+          bindtap="filterByStyle" 
+          data-style="chinese">中式古典</view>
+    <view class="tag {{selectedStyle === 'european' ? 'tag-active' : ''}}" 
+          bindtap="filterByStyle" 
+          data-style="european">欧式豪华</view>
+    <view class="tag {{selectedStyle === 'nordic' ? 'tag-active' : ''}}" 
+          bindtap="filterByStyle" 
+          data-style="nordic">北欧清新</view>
+  </view>
+
+  <!-- 公司列表 -->
+  <view class="company-list">
+    <view class="company-item card" 
+          wx:for="{{filteredCompanies}}" 
+          wx:key="id"
+          bindtap="goToCompanyDetail" 
+          data-id="{{item.id}}">
+      
+      <view class="company-header">
+        <image class="company-logo" src="{{item.logo}}" mode="aspectFill"></image>
+        <view class="company-info">
+          <view class="company-name">{{item.name}}</view>
+          <view class="company-rating">
+            <text class="rating">★ {{item.rating}}</text>
+            <text class="review-count">({{item.reviewCount}}条评价)</text>
+          </view>
+        </view>
+        <view class="company-status {{item.status === 'active' ? 'status-active' : 'status-inactive'}}">
+          {{item.status === 'active' ? '营业中' : '暂停营业'}}
+        </view>
+      </view>
+
+      <view class="company-details">
+        <view class="company-address">📍 {{item.address}}</view>
+        <view class="company-phone">📞 {{item.phone}}</view>
+        <view class="company-styles">
+          <text class="style-tag" wx:for="{{item.styles}}" wx:key="*this">{{item}}</text>
+        </view>
+      </view>
+
+      <view class="company-footer">
+        <view class="company-price">预算: ¥{{item.minPrice}}-{{item.maxPrice}}万</view>
+        <view class="company-actions">
+          <button class="btn-primary" size="mini" catchtap="callCompany" data-phone="{{item.phone}}">立即咨询</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载更多 -->
+  <view class="load-more" wx:if="{{hasMore}}">
+    <button class="btn-load-more" bindtap="loadMore">加载更多</button>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{filteredCompanies.length === 0}}">
+    <image class="empty-icon" src="/images/empty.png" mode="aspectFit"></image>
+    <text class="empty-text">暂无符合条件的装修公司</text>
+  </view>
+</view>
